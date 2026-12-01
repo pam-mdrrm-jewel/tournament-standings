@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tournament Standings and Tiebreaker System</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#00158b;--blue-dark:#000b4d;--blue-mid:#0a2aa8;--blue-light:#3d5afe;--blue-soft:#e6ebff;--blue-softer:#f5f7fd;--text:#0a1240;--text-muted:#566090;--border:#dbe1f5;--border-strong:#bcc7ee;--red:#d32f2f;--green:#22b24c;--orange:#f59300;--r-sm:6px;--r-md:10px;--r-lg:16px;--shadow:0 1px 2px rgba(0,21,139,.06),0 10px 28px -8px rgba(0,21,139,.16);--shadow-lg:0 2px 4px rgba(0,21,139,.08),0 24px 60px -12px rgba(0,11,77,.35);--font:'Albert Sans','Segoe UI',system-ui,sans-serif;--font-display:'Bricolage Grotesque','Albert Sans','Segoe UI',sans-serif;--gap:24px}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scroll-padding-top:70px}
+body{font-family:var(--font);font-size:16px;line-height:1.6;background:#fff;color:var(--text);-webkit-font-smoothing:antialiased;overflow-x:clip}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue-light);outline-offset:2px;border-radius:4px}
+.container{width:min(1160px,100% - 48px);margin-inline:auto}
+.hero{position:relative;overflow:hidden;color:#fff;background:radial-gradient(90% 55% at 0% 0%,rgba(61,90,254,.45),transparent 62%),linear-gradient(170deg,var(--blue),var(--blue-dark))}
+.hero::after{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--blue-light),rgba(61,90,254,0) 90%)}
+.hero .container{padding:48px 0 56px;display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.hero small{display:block;color:#b8c4ff;font-weight:600;margin-bottom:10px}
+.hero h1{font-family:var(--font-display);font-size:clamp(28px,4.2vw,48px);font-weight:800;line-height:1.08;letter-spacing:-1px;margin-bottom:10px}
+.hero p{color:#c4cfff;max-width:56ch}
+.actions{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 20px;border-radius:var(--r-md);font-weight:600;font-size:15px;border:1.5px solid transparent;min-height:46px;transition:background .2s,color .2s}
+.btn-light{background:#fff;color:var(--blue)}.btn-light:hover{background:var(--blue-soft)}
+.btn-outline{border-color:rgba(255,255,255,.55);color:#fff;background:none}.btn-outline:hover{background:#fff;color:var(--blue)}
+.btn-ghost{border-color:var(--border-strong);color:var(--blue);background:#fff}.btn-ghost:hover{background:var(--blue-soft)}
+.steps{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.steps .container{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:6px 0}
+.steps a{white-space:nowrap;padding:9px 14px;border-radius:var(--r-md);font-weight:600;font-size:14.5px;color:var(--text);text-decoration:none}
+.steps a:hover{background:var(--blue-soft);color:var(--blue)}
+.dash{margin-top:-30px;position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
+.tile{background:#fff;border:1px solid var(--border);border-left:5px solid var(--blue);border-radius:var(--r-lg);padding:20px 22px;box-shadow:var(--shadow)}
+.tile.green{border-left-color:var(--green)}.tile.orange{border-left-color:var(--orange)}
+.tile span{font-size:14px;color:var(--text-muted)}
+.tile b{display:block;font-family:var(--font-display);font-size:30px;font-weight:800;color:var(--blue);line-height:1.15}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:var(--gap)}
+.chip{background:var(--blue-softer);border:1px solid var(--border);border-radius:99px;padding:5px 14px;font-size:14px;font-weight:600;color:var(--blue)}
+.section{padding:56px 0 8px}
+.section-title{font-family:var(--font-display);font-size:clamp(22px,3vw,30px);font-weight:800;color:var(--blue);letter-spacing:-.5px;display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.section-title::before{content:'';width:5px;height:28px;background:var(--blue-light);border-radius:3px;flex-shrink:0}
+.lead{color:var(--text-muted);margin-bottom:22px;max-width:75ch}
+.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gap)}
+.game{background:#fff;border:1px solid var(--border);border-left:5px solid var(--blue);border-radius:var(--r-lg);padding:18px;box-shadow:var(--shadow)}
+.game.locked{border-left-color:var(--border-strong);background:var(--blue-softer);box-shadow:none}
+.game h3{font-family:var(--font-display);font-size:18px;color:var(--blue);margin-bottom:10px}
+.trow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;border-radius:var(--r-md);border:1px solid transparent}
+.trow.win{background:#e9f8ee;border-color:#b6e4c4}
+.tn{font-weight:600;display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0}
+.tag{font-style:normal;font-size:12.5px;font-weight:700;background:var(--blue-soft);color:var(--blue);border-radius:6px;padding:1px 8px}
+.tag.l{background:#fdeaea;color:var(--red)}
+.sc{width:78px;flex-shrink:0;text-align:center;font-family:var(--font-display);font-size:24px;font-weight:800;color:var(--blue);padding:6px;border:1.5px solid var(--border-strong);border-radius:var(--r-md);background:#fff;min-height:48px}
+.sc:disabled{background:#eef0f8;color:#9aa3c8}
+.sc.bad{border-color:var(--red);background:#fff5f5}
+.gs{font-size:14px;margin-top:8px;color:var(--text-muted)}.gs.err{color:var(--red);font-weight:600}.gs.ok{color:#14803a;font-weight:600}
+.tblwrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow);background:#fff}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:11px 14px;text-align:center;border-bottom:1px solid var(--border);white-space:nowrap}
+th{background:var(--blue);color:#fff;font-weight:600;font-size:14px}
+td:nth-child(2),th:nth-child(2),.l-al{text-align:left}
+tr:last-child td{border-bottom:0}
+tr.q td{background:#f1fbf4}tr.r td{background:#fff7e8}
+.pill{display:inline-block;font-size:12.5px;font-weight:700;border-radius:99px;padding:2px 10px}
+.pill.q{background:#dff5e6;color:#14803a}.pill.e{background:#fdeaea;color:var(--red)}.pill.r{background:#ffeccc;color:#a15c00}
+.note{border-left:5px solid var(--orange);background:#fff7e8;border-radius:var(--r-md);padding:14px 18px;margin-top:16px}
+.note.info{border-left-color:var(--blue-light);background:var(--blue-softer)}
+.note.bad{border-left-color:var(--red);background:#fff5f5}
+.empty{background:var(--blue-softer);border:1px dashed var(--border-strong);border-radius:var(--r-lg);padding:20px;color:var(--text-muted)}
+.tie{margin-bottom:20px}.tie h3{font-family:var(--font-display);color:var(--blue);font-size:19px;margin-bottom:8px}
+.sub{font-family:var(--font-display);font-size:18px;color:var(--blue);margin:24px 0 10px}
+.calc{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.calc input{width:110px;padding:10px;border:1.5px solid var(--border-strong);border-radius:var(--r-md);font:inherit;min-height:46px}
+.calc output{font-family:var(--font-display);font-weight:800;font-size:22px;color:var(--blue)}
+.semi{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+.team-card{background:#fff;border:1px solid var(--border);border-left:5px solid var(--green);border-radius:var(--r-lg);padding:16px 18px;box-shadow:var(--shadow);margin-bottom:14px}
+.team-card.e{border-left-color:var(--red)}.team-card.r{border-left-color:var(--orange)}
+.team-card b{font-family:var(--font-display);font-size:18px;color:var(--blue);display:block}
+.team-card p{font-size:14.5px;color:var(--text-muted)}
+footer{margin-top:64px;background:var(--blue-dark);color:#c4cfff;font-size:14px;padding:22px 0}
+@media (max-width:900px){.games,.semi{grid-template-columns:1fr}.dash{grid-template-columns:1fr}.container{width:min(1160px,100% - 32px)}}
+@media (max-width:640px){.hero .container{padding:32px 0 48px}.actions{width:100%}.actions .btn{flex:1 1 40%}.section{padding-top:40px}th,td{padding:9px 10px;font-size:14px}.sc{width:70px}.tile b{font-size:26px}}
+@media print{.steps,.actions,.calc,.no-print{display:none!important}.hero{background:none;color:#000}.hero p,.hero small{color:#333}.dash{margin-top:0}.tile,.game,.team-card,.tblwrap{box-shadow:none}th{background:#ddd!important;color:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.section{padding-top:24px;break-inside:avoid-page}footer{display:none}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="container">
+<div><small>Tournament committee</small><h1>Tournament Standings and Tiebreaker System</h1><p>Enter actual final scores in order: Elimination, Classification, Final Standings, Tie Detection, Semifinal Qualification. Nothing is assumed.</p></div>
+<div class="actions"><button class="btn btn-light" id="bPrint">Print results</button><button class="btn btn-outline" id="bCsv">Export CSV</button><button class="btn btn-outline" id="bReset">Clear all scores</button></div>
+</div></header>
+<nav class="steps" aria-label="Sections"><div class="container">
+<a href="#top">Dashboard</a><a href="#elim">Elimination</a><a href="#class">Classification</a><a href="#final">Final standings</a><a href="#ties">Tie analysis</a><a href="#goal">Goal average</a><a href="#semi">Semifinals</a>
+</div></nav>
+<main class="container" id="top"><div id="app"></div></main>
+<footer><div class="container">All results come from the scores entered here. Goal Average = Points For ÷ Points Against. No draw of lots and no random selection is ever used.</div></footer>
+<script>
+const TEAMS=["Kicks it Up","La Farm","Rosal","Ara J Gators","WB & Sofia","Tikas Kapampangan"];
+const ELIM=[[0,3],[1,4],[2,5]];
+const KEY='tourney_scores_v1';
+let S={};
+try{S=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){S={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const f4=(pf,pa)=>pa>0?(pf/pa).toFixed(4):(pf>0?'∞':'0.0000');
+
+function result(g,t){
+  const s=S[g]||{a:'',b:''},a=(s.a||'').trim(),b=(s.b||'').trim();
+  const r={g,t,ok:false,err:'',bad:false,w:null,l:null,a:0,b:0};
+  if(!t||a===''||b==='')return r;
+  if(!/^\d+$/.test(a)||!/^\d+$/.test(b)){r.err='Scores must be whole numbers, 0 or higher.';r.bad=true;return r}
+  const x=+a,y=+b;
+  if(x===y){r.err='Tied scores are not accepted. Enter the final score including overtime.';r.bad=true;return r}
+  r.ok=true;r.a=x;r.b=y;r.w=x>y?t[0]:t[1];r.l=x>y?t[1]:t[0];return r;
+}
+function model(){
+  const m={};
+  m.e=ELIM.map((t,i)=>result(i+1,t));
+  m.elimDone=m.e.every(r=>r.ok);
+  const L=m.elimDone?{W1:m.e[0].w,L1:m.e[0].l,W2:m.e[1].w,L2:m.e[1].l,W3:m.e[2].w,L3:m.e[2].l}:null;
+  m.L=L;
+  const ct=L?[[L.W1,L.W2],[L.L1,L.L3],[L.W3,L.L2]]:[null,null,null];
+  m.c=ct.map((t,i)=>result(i+4,t));
+  m.classDone=m.elimDone&&m.c.every(r=>r.ok);
+  m.done=[...m.e,...m.c].filter(r=>r.ok).length;
+  m.st=TEAMS.map((n,i)=>({i,n,gp:0,w:0,l:0,pf:0,pa:0}));
+  [...m.e,...m.c].forEach(r=>{if(!r.ok)return;const A=m.st[r.t[0]],B=m.st[r.t[1]];
+    A.gp++;B.gp++;A.pf+=r.a;A.pa+=r.b;B.pf+=r.b;B.pa+=r.a;m.st[r.w].w++;m.st[r.l].l++});
+  if(m.classDone)rank(m);
+  return m;
+}
+// higher wins first, then higher goal average (cross-multiplied, exact)
+const cmp=(x,y)=>(y.w-x.w)||(y.pf*x.pa-x.pf*y.pa);
+function rank(m){
+  const s=[...m.st].sort((x,y)=>cmp(x,y)||x.i-y.i);
+  const cl=[];
+  s.forEach((t,idx)=>{const c=cl[cl.length-1];if(c&&cmp(c.t[0],t)===0)c.t.push(t);else cl.push({start:idx,t:[t]})});
+  cl.forEach(c=>{const end=c.start+c.t.length-1;
+    c.status=c.t.length===1?(c.start<4?'Q':'E'):(end<4?'Q':(c.start>=4?'E':'R'));
+    c.t.forEach(t=>{t.rank=c.start+1;t.status=c.status;t.cl=c;t.tied=c.t.length>1})});
+  m.sorted=s;m.cl=cl;
+  const g=[];
+  s.forEach((t,idx)=>{const c=g[g.length-1];if(c&&c.w===t.w)c.t.push(t);else g.push({w:t.w,l:t.l,start:idx,t:[t]})});
+  m.groups=g.filter(x=>x.t.length>1);
+  m.review=cl.some(c=>c.status==='R');
+}
+function gcard(g,title,t,r,labels,tags){
+  const s=S[g]||{a:'',b:''};
+  const names=t?[TEAMS[t[0]],TEAMS[t[1]]]:labels;
+  const row=k=>{const i=k==='a'?0:1;
+    let tg=tags[i]?`<em class="tag">${tags[i]}</em>`:'';
+    if(r.ok&&g<=3)tg=`<em class="tag ${r.w===t[i]?'':'l'}">${r.w===t[i]?'W':'L'}${g}</em>`;
+    return `<div class="trow ${r.ok&&r.w===t[i]?'win':''}"><span class="tn">${esc(names[i])}${tg}</span><input class="sc ${r.bad?'bad':''}" id="s-${g}-${k}" data-g="${g}" data-k="${k}" inputmode="numeric" autocomplete="off" maxlength="3" placeholder="–" value="${esc(s[k]||'')}" ${t?'':'disabled'} aria-label="${esc(names[i])} final score"></div>`};
+  let st=!t?'Locked until all elimination games are complete.':r.err?`<div class="gs err">${r.err}</div>`:r.ok?`<div class="gs ok">Winner: ${esc(TEAMS[r.w])} (${r.a}–${r.b})</div>`:'<div class="gs">Enter both final scores.</div>';
+  if(!t)st=`<div class="gs">${st}</div>`;
+  return `<div class="game ${t?'':'locked'}"><h3>${title}</h3>${row('a')}${row('b')}${st}</div>`;
+}
+function recTable(m){
+  return `<div class="tblwrap"><table><tr><th>Team</th><th>GP</th><th>Wins</th><th>Losses</th><th>Points For</th><th>Points Against</th><th>Record</th></tr>${m.st.map(t=>`<tr><td class="l-al">${esc(t.n)}</td><td>${t.gp}</td><td>${t.w}</td><td>${t.l}</td><td>${t.pf}</td><td>${t.pa}</td><td>${t.w}-${t.l}</td></tr>`).join('')}</table></div>`;
+}
+const pill=s=>s==='Q'?'<span class="pill q">Qualified</span>':s==='E'?'<span class="pill e">Eliminated</span>':'<span class="pill r">Admin review</span>';
+function final(m){
+  if(!m.classDone)return '<div class="empty">Final standings appear after all six games have valid scores.</div>';
+  return `<div class="tblwrap"><table><tr><th>Rank</th><th>Team</th><th>Games Played</th><th>Wins</th><th>Losses</th><th>Points For</th><th>Points Against</th><th>Goal Average</th></tr>${m.sorted.map(t=>`<tr class="${t.status.toLowerCase()}"><td><b>${t.rank}${t.tied&&t.status==='R'?'*':''}</b></td><td class="l-al">${esc(t.n)}</td><td>${t.gp}</td><td>${t.w}</td><td>${t.l}</td><td>${t.pf}</td><td>${t.pa}</td><td>${f4(t.pf,t.pa)}</td></tr>`).join('')}</table></div>${m.review?'<div class="note bad"><b>* Administrator review needed.</b> Teams with the same rank number have identical win-loss records and identical goal averages across the fourth-place line. The system does not draw lots or pick a team at random.</div>':''}`;
+}
+function tieCard(g,m){
+  const n=g.t.length,end=g.start+n-1,name=['','','Two-team','Triple','Quadruple','Five-team','Six-team'][n]+' tie';
+  const slots=Math.max(0,Math.min(end,3)-g.start+1);
+  let out;
+  if(end<4)out=`All ${n} teams sit inside the top four (positions ${g.start+1}–${end+1}), so all qualify. Goal average decides seeding only.`;
+  else if(g.start>=4)out=`All ${n} teams sit outside the top four (positions ${g.start+1}–${end+1}), so all are eliminated. Goal average decides order only.`;
+  else{const q=g.t.filter(t=>t.status==='Q').map(t=>t.n),e=g.t.filter(t=>t.status==='E').map(t=>t.n),r=g.t.filter(t=>t.status==='R').map(t=>t.n);
+    out=`This tie affects the fourth semifinal slot: ${n} teams compete for ${slots} open slot${slots>1?'s':''} (positions ${g.start+1}–${end+1}). `+(q.length?`Qualify by goal average: ${esc(q.join(', '))}. `:'')+(e.length?`Eliminated by goal average: ${esc(e.join(', '))}. `:'')+(r.length?`Identical goal average, flagged for administrator review: ${esc(r.join(', '))}.`:'')}
+  const idt=g.t.some(t=>t.tied&&t.cl.t.length>1)&&g.t.some(t=>t.tied&&t.cl.t.length>1)?'':'';
+  return `<div class="tie"><h3>${name} at ${g.w}-${g.l}</h3><div class="tblwrap"><table><tr><th>Order</th><th>Team</th><th>Points For</th><th>Points Against</th><th>Goal Average computation</th><th>Result</th></tr>${g.t.map(t=>`<tr><td><b>${t.rank}${t.tied?'*':''}</b></td><td class="l-al">${esc(t.n)}</td><td>${t.pf}</td><td>${t.pa}</td><td>${t.pf} ÷ ${t.pa} = <b>${f4(t.pf,t.pa)}</b></td><td>${pill(t.status)}</td></tr>`).join('')}</table></div><div class="note info">${out}${g.t.some(t=>t.tied)?' Identical goal averages are marked * and need administrator review.':''}</div></div>`;
+}
+function ties(m){
+  if(!m.classDone)return '<div class="empty">Tie detection runs after final standings are available.</div>';
+  const by=(a)=>m.groups.filter(g=>a.includes(g.t.length));
+  const block=(t,list,none)=>`<h3 class="sub">${t}</h3>${list.length?list.map(g=>tieCard(g,m)).join(''):`<div class="empty">${none}</div>`}`;
+  const o=by([2,5,6]);
+  return block('A. Triple tie analysis',by([3]),'No three teams share the same win-loss record.')
+   +block('B. Quadruple tie analysis',by([4]),'No four teams share the same win-loss record.')
+   +block('C. Other ties (two, five or six teams)',o,'No other ties detected.')
+   +(m.review?'':'<div class="note info">No identical goal averages affect the qualification line, so no administrator review is needed.</div>');
+}
+function goal(m){
+  const rows=(m.classDone?m.sorted:m.st);
+  return `<div class="tblwrap"><table><tr><th>#</th><th>Team</th><th>Points For</th><th>Points Against</th><th>Goal Average</th></tr>${rows.map((t,i)=>`<tr><td>${i+1}</td><td class="l-al">${esc(t.n)}</td><td>${t.pf}</td><td>${t.pa}</td><td>${t.pf} ÷ ${t.pa} = <b>${t.gp?f4(t.pf,t.pa):'–'}</b></td></tr>`).join('')}</table></div>
+  <div class="calc"><label for="cPf">Try it:</label><input id="cPf" inputmode="numeric" placeholder="Points For"><span>÷</span><input id="cPa" inputmode="numeric" placeholder="Points Against"><span>=</span><output id="cOut">–</output></div>`;
+}
+function semi(m){
+  if(!m.classDone)return '<div class="empty">Qualification is decided only after all six games and the tie checks are complete.</div>';
+  const why=t=>{const g=m.groups.find(x=>x.t.includes(t));
+    if(!g)return `Rank ${t.rank} on win-loss record alone (${t.w}-${t.l}).`;
+    const others=g.t.filter(x=>x!==t).map(x=>x.n).join(', ');
+    if(t.tied)return `Tied at ${t.w}-${t.l} with ${esc(others)}; goal average ${f4(t.pf,t.pa)} is identical to another team, so the result needs administrator review.`;
+    return `Tied at ${t.w}-${t.l} with ${esc(others)}; ranked ${t.rank} by goal average ${f4(t.pf,t.pa)}.`};
+  const card=t=>`<div class="team-card ${t.status==='E'?'e':t.status==='R'?'r':''}"><b>${t.rank}${t.tied?'*':''}. ${esc(t.n)} ${pill(t.status)}</b><p>${why(t)}</p></div>`;
+  const q=m.sorted.filter(t=>t.status==='Q'),e=m.sorted.filter(t=>t.status==='E'),r=m.sorted.filter(t=>t.status==='R');
+  return (m.review?`<div class="note bad"><b>Semifinal line is not final.</b> ${r.length} teams (${esc(r.map(t=>t.n).join(', '))}) are tied on record and goal average for the remaining slot(s). Refer to the tournament committee.</div><br>`:'')
+   +`<div class="semi"><div><h3 class="sub">Semifinalists (${q.length} of 4 confirmed)</h3>${q.map(card).join('')}${r.map(card).join('')}</div><div><h3 class="sub">Eliminated (${e.length})</h3>${e.map(card).join('')||'<div class="empty">None confirmed yet.</div>'}</div></div>`;
+}
+function app(m){
+  const stage=m.classDone?'Final standings':m.elimDone?'Classification round':'Elimination round';
+  const labels=[['W1','W2'],['L1','L3'],['W3','L2']];
+  const L=m.L||{};
+  const asg=['W1','L1','W2','L2','W3','L3'].map(k=>`<div class="chip">${k}: ${L[k]!==undefined?esc(TEAMS[L[k]]):'to be decided'}</div>`).join('');
+  const qn=m.classDone?m.sorted.filter(t=>t.status==='Q').length:0;
+  return `<div class="dash"><div class="tile"><span>Games completed</span><b>${m.done} of 6</b></div><div class="tile green"><span>Current stage</span><b>${stage}</b></div><div class="tile orange"><span>Semifinalists confirmed</span><b>${qn} of 4</b></div></div>
+  <div class="chips">${TEAMS.map((t,i)=>`<span class="chip">${i+1}. ${esc(t)}</span>`).join('')}</div>
+  <section class="section" id="elim"><h2 class="section-title">Elimination round</h2><p class="lead">Enter the actual final score of each game. Winners and losers are assigned automatically.</p>
+  <div class="games">${ELIM.map((t,i)=>gcard(i+1,`Game ${i+1}`,t,m.e[i],[],['',''])).join('')}</div>
+  <h3 class="sub">Automatic assignment</h3><div class="chips" style="margin-top:0">${asg}</div></section>
+  <section class="section" id="class"><h2 class="section-title">Classification round</h2><p class="lead">Games 4 to 6 unlock once all three elimination scores are valid. Losing here does not eliminate a team by itself.</p>
+  <div class="games">${[0,1,2].map(i=>gcard(i+4,`Game ${i+4}: ${labels[i][0]} vs ${labels[i][1]}`,m.c[i].t,m.c[i],labels[i],labels[i])).join('')}</div>
+  ${m.elimDone?`<h3 class="sub">Team records so far</h3>${recTable(m)}`:''}</section>
+  <section class="section" id="final"><h2 class="section-title">Final standings</h2><p class="lead">Ranked by win-loss record, then goal average for teams with identical records.</p>${final(m)}</section>
+  <section class="section" id="ties"><h2 class="section-title">Tie analysis</h2><p class="lead">Teams with the same win-loss record are compared by goal average only.</p>${ties(m)}</section>
+  <section class="section" id="goal"><h2 class="section-title">Goal average calculator</h2><p class="lead">Goal Average = Total Points Scored ÷ Total Points Conceded, from all games played.</p>${goal(m)}</section>
+  <section class="section" id="semi"><h2 class="section-title">Semifinal qualification</h2><p class="lead">The top four teams advance. The other two are eliminated.</p>${semi(m)}</section>`;
+}
+let M;
+function render(){
+  const a=document.activeElement,id=a&&a.id&&a.classList.contains('sc')?a.id:null,pos=id?a.selectionStart:0;
+  M=model();document.getElementById('app').innerHTML=app(M);
+  if(id){const n=document.getElementById(id);if(n&&!n.disabled){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
+  bindCalc();
+}
+function bindCalc(){
+  const p=document.getElementById('cPf'),q=document.getElementById('cPa'),o=document.getElementById('cOut');
+  if(!p)return;const go=()=>{const x=parseFloat(p.value),y=parseFloat(q.value);o.textContent=(isNaN(x)||isNaN(y)||y<=0)?'–':(x/y).toFixed(4)};
+  p.oninput=go;q.oninput=go;
+}
+document.addEventListener('input',e=>{const t=e.target;if(!t.classList.contains('sc'))return;
+  const g=t.dataset.g;S[g]=S[g]||{a:'',b:''};S[g][t.dataset.k]=t.value;save();render()});
+document.getElementById('bPrint').onclick=()=>window.print();
+document.getElementById('bReset').onclick=()=>{if(confirm('Clear every entered score? This cannot be undone.')){S={};save();render()}};
+document.getElementById('bCsv').onclick=()=>{
+  if(!M.classDone){alert('Complete all six games before exporting final results.');return}
+  const rows=[['Rank','Team','Games Played','Wins','Losses','Points For','Points Against','Goal Average','Semifinal status']];
+  M.sorted.forEach(t=>rows.push([t.rank,t.n,t.gp,t.w,t.l,t.pf,t.pa,f4(t.pf,t.pa),t.status==='Q'?'Qualified':t.status==='E'?'Eliminated':'Administrator review']));
+  const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='tournament_standings.csv';a.click();
+};
+render();
+</script>
+</body>
+</html>
