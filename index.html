@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tournament Standings and Tiebreaker System</title>
+<title>Arangkada Floridablanca Invitational Basketball League</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Arangkada">
+<meta name="theme-color" content="#00158b">
+<meta name="format-detection" content="telephone=no">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400;500;600;700&family=Bricolage+Grotesque:wght@700;800&display=swap" rel="stylesheet">
 <style>
@@ -79,18 +85,62 @@ tr.q td{background:#f1fbf4}tr.r td{background:#fff7e8}
 footer{margin-top:64px;background:var(--blue-dark);color:#c4cfff;font-size:14px;padding:22px 0}
 @media (max-width:900px){.games,.semi{grid-template-columns:1fr}.dash{grid-template-columns:1fr}.container{width:min(1160px,100% - 32px)}}
 @media (max-width:640px){.hero .container{padding:32px 0 48px}.actions{width:100%}.actions .btn{flex:1 1 40%}.section{padding-top:40px}th,td{padding:9px 10px;font-size:14px}.sc{width:70px}.tile b{font-size:26px}}
-@media print{.steps,.actions,.calc,.no-print{display:none!important}.hero{background:none;color:#000}.hero p,.hero small{color:#333}.dash{margin-top:0}.tile,.game,.team-card,.tblwrap{box-shadow:none}th{background:#ddd!important;color:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.section{padding-top:24px;break-inside:avoid-page}footer{display:none}}
+.tabbar{display:none}
+@media (max-width:900px){
+html{scroll-padding-top:0}
+body{font-size:14px;line-height:1.45;padding-bottom:calc(68px + env(safe-area-inset-bottom,0px));-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;overscroll-behavior-y:none;background:var(--blue-softer)}
+.steps,.chips,.lead,footer{display:none}
+.container{width:calc(100% - 24px)}
+.hero .container{padding:calc(env(safe-area-inset-top,0px) + 12px) 0 16px;flex-direction:column;align-items:stretch;gap:10px}
+.hero small,.hero p{display:none}
+.hero h1{font-size:19px;margin:0;letter-spacing:-.3px}
+.actions{gap:8px;flex-wrap:nowrap}.actions .btn{flex:1;min-height:36px;padding:6px 8px;font-size:12.5px;border-radius:8px}
+.dash{margin-top:12px;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.tile{padding:9px 10px;border-radius:12px;border-left-width:4px}
+.tile span{font-size:11px;line-height:1.2;display:block}
+.tile b{font-size:16px;line-height:1.15;margin-top:2px}
+.section{display:none;padding:14px 0 0}
+body[data-tab=games] .section[data-tab=games],body[data-tab=table] .section[data-tab=table],body[data-tab=ties] .section[data-tab=ties],body[data-tab=semi] .section[data-tab=semi]{display:block}
+.section-title{font-size:19px;margin-bottom:10px;gap:8px}.section-title::before{height:20px;width:4px}
+.sub{font-size:15px;margin:16px 0 8px}
+.games{gap:10px}
+.game{padding:11px 12px;border-radius:14px;border-left-width:4px}
+.game h3{font-size:14px;margin-bottom:6px}
+.trow{padding:5px 8px}.tn{font-size:14.5px}.tag{font-size:11px;padding:0 6px}
+.sc{width:62px;min-height:42px;font-size:22px;padding:3px;border-radius:10px}
+.gs{font-size:12.5px;margin-top:5px}
+th,td{padding:8px 7px;font-size:12.5px}th{font-size:11.5px}
+td:nth-child(2){white-space:normal;min-width:92px}
+.tblwrap{border-radius:12px}
+.tie{margin-bottom:12px}.tie h3{font-size:15px}
+.note{padding:10px 12px;font-size:13px;border-radius:10px}
+.empty{padding:14px;font-size:13px}
+.team-card{padding:10px 12px;margin-bottom:10px;border-radius:12px}.team-card b{font-size:15px}.team-card p{font-size:12.5px}
+.calc input{font-size:16px;width:96px;min-height:42px}
+.pill{font-size:11px;padding:1px 8px}
+.tabbar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:100;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabbar button{flex:1;border:0;background:none;padding:8px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;color:var(--text-muted)}
+.tabbar button.on{color:var(--blue)}
+.tabbar svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+}
+@media print{.tabbar{display:none!important}.section{display:block!important}.steps,.actions,.calc,.no-print{display:none!important}.hero{background:none;color:#000}.hero p,.hero small{color:#333}.dash{margin-top:0}.tile,.game,.team-card,.tblwrap{box-shadow:none}th{background:#ddd!important;color:#000!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}.section{padding-top:24px;break-inside:avoid-page}footer{display:none}}
 </style>
 </head>
 <body>
 <header class="hero"><div class="container">
-<div><small>Tournament committee</small><h1>Tournament Standings and Tiebreaker System</h1><p>Enter actual final scores in order: Elimination, Classification, Final Standings, Tie Detection, Semifinal Qualification. Nothing is assumed.</p></div>
+<div><small>Standings and Tiebreaker System</small><h1>Arangkada Floridablanca Invitational Basketball League</h1><p>Enter actual final scores in order: Elimination, Classification, Final Standings, Tie Detection, Semifinal Qualification. Nothing is assumed.</p></div>
 <div class="actions"><button class="btn btn-light" id="bPrint">Print results</button><button class="btn btn-outline" id="bCsv">Export CSV</button><button class="btn btn-outline" id="bReset">Clear all scores</button></div>
 </div></header>
 <nav class="steps" aria-label="Sections"><div class="container">
 <a href="#top">Dashboard</a><a href="#elim">Elimination</a><a href="#class">Classification</a><a href="#final">Final standings</a><a href="#ties">Tie analysis</a><a href="#goal">Goal average</a><a href="#semi">Semifinals</a>
 </div></nav>
 <main class="container" id="top"><div id="app"></div></main>
+<nav class="tabbar" aria-label="App tabs">
+<button data-t="games" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>Games</button>
+<button data-t="table"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Standings</button>
+<button data-t="ties"><svg viewBox="0 0 24 24"><path d="M5 9h14M5 15h14"/></svg>Ties</button>
+<button data-t="semi"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4v1a3 3 0 0 0 4 3M16 6h4v1a3 3 0 0 1-4 3M12 13v4M8 20h8"/></svg>Semis</button>
+</nav>
 <footer><div class="container">All results come from the scores entered here. Goal Average = Points For ÷ Points Against. No draw of lots and no random selection is ever used.</div></footer>
 <script>
 const TEAMS=["Kicks it Up","La Farm","Rosal","Ara J Gators","WB & Sofia","Tikas Kapampangan"];
@@ -222,6 +272,8 @@ let M;
 function render(){
   const a=document.activeElement,id=a&&a.id&&a.classList.contains('sc')?a.id:null,pos=id?a.selectionStart:0;
   M=model();document.getElementById('app').innerHTML=app(M);
+  const TB={elim:'games',class:'games',final:'table',goal:'table',ties:'ties',semi:'semi'};
+  document.querySelectorAll('#app .section').forEach(s=>s.dataset.tab=TB[s.id]);
   if(id){const n=document.getElementById(id);if(n&&!n.disabled){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}
   bindCalc();
 }
@@ -241,6 +293,12 @@ document.getElementById('bCsv').onclick=()=>{
   const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='tournament_standings.csv';a.click();
 };
+document.body.dataset.tab='games';
+document.querySelectorAll('.tabbar button').forEach(b=>b.onclick=()=>{
+  document.body.dataset.tab=b.dataset.t;
+  document.querySelectorAll('.tabbar button').forEach(x=>x.classList.toggle('on',x===b));
+  window.scrollTo(0,0);
+});
 render();
 </script>
 </body>
